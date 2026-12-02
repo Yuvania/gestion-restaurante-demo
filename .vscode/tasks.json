@@ -1,0 +1,125 @@
+{
+  // Tareas: Terminal › Ejecutar tarea…
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Instalar todo (primera vez)",
+      "dependsOrder": "sequence",
+      "dependsOn": ["Restaurar paquetes NuGet", "Restaurar herramientas .NET", "Instalar dependencias del frontend"],
+      "problemMatcher": []
+    },
+    {
+      "label": "Restaurar paquetes NuGet",
+      "type": "process",
+      "command": "dotnet",
+      "args": ["restore", "${workspaceFolder}/GestionRestaurante.sln"],
+      "problemMatcher": "$msCompile"
+    },
+    {
+      "label": "Restaurar herramientas .NET",
+      "detail": "Instala dotnet-ef (versión fijada en .config/dotnet-tools.json)",
+      "type": "process",
+      "command": "dotnet",
+      "args": ["tool", "restore"],
+      "options": { "cwd": "${workspaceFolder}" },
+      "problemMatcher": []
+    },
+    {
+      "label": "Instalar dependencias del frontend",
+      "type": "shell",
+      "command": "npm install",
+      "options": { "cwd": "${workspaceFolder}/frontend" },
+      "problemMatcher": []
+    },
+    {
+      "label": "Compilar backend",
+      "type": "process",
+      "command": "dotnet",
+      "args": ["build", "${workspaceFolder}/backend/GestionRestaurante.csproj", "/property:GenerateFullPaths=true", "/consoleloggerparameters:NoSummary"],
+      "group": { "kind": "build", "isDefault": true },
+      "problemMatcher": "$msCompile"
+    },
+    {
+      "label": "Compilar frontend",
+      "type": "shell",
+      "command": "npm run build",
+      "options": { "cwd": "${workspaceFolder}/frontend" },
+      "group": "build",
+      "problemMatcher": "$tsc"
+    },
+    {
+      "label": "Aplicar migraciones",
+      "detail": "Crea o actualiza backend/restaurante.db",
+      "type": "process",
+      "command": "dotnet",
+      "args": ["ef", "database", "update", "--project", "${workspaceFolder}/backend/GestionRestaurante.csproj"],
+      "options": { "cwd": "${workspaceFolder}" },
+      "problemMatcher": []
+    },
+    {
+      "label": "Reiniciar base de datos",
+      "detail": "Elimina restaurante.db; al iniciar, el backend la crea de nuevo con los datos iniciales",
+      "type": "process",
+      "command": "dotnet",
+      "args": ["ef", "database", "drop", "--force", "--project", "${workspaceFolder}/backend/GestionRestaurante.csproj"],
+      "options": { "cwd": "${workspaceFolder}" },
+      "problemMatcher": []
+    },
+    {
+      "label": "Ejecutar backend",
+      "detail": "http://localhost:5080 (Swagger en /swagger)",
+      "type": "process",
+      "command": "dotnet",
+      "args": ["watch", "run", "--project", "${workspaceFolder}/backend/GestionRestaurante.csproj", "--launch-profile", "http"],
+      "isBackground": true,
+      "problemMatcher": {
+        "owner": "dotnet",
+        "pattern": { "regexp": "^__no_coincide__$" },
+        "background": {
+          "activeBegins": true,
+          "beginsPattern": "dotnet watch",
+          "endsPattern": "Application started|Now listening on"
+        }
+      }
+    },
+    {
+      "label": "Ejecutar frontend",
+      "detail": "http://localhost:5173",
+      "type": "shell",
+      "command": "npm run dev",
+      "options": { "cwd": "${workspaceFolder}/frontend" },
+      "isBackground": true,
+      "problemMatcher": {
+        "owner": "vite",
+        "pattern": { "regexp": "^__no_coincide__$" },
+        "background": {
+          "activeBegins": true,
+          "beginsPattern": "VITE",
+          "endsPattern": "Local:"
+        }
+      }
+    },
+    {
+      "label": "Ejecutar aplicación completa",
+      "dependsOn": ["Ejecutar backend", "Ejecutar frontend"],
+      "dependsOrder": "parallel",
+      "problemMatcher": []
+    },
+    {
+      "label": "Pruebas del backend",
+      "type": "process",
+      "command": "dotnet",
+      "args": ["test", "${workspaceFolder}/GestionRestaurante.sln"],
+      "group": { "kind": "test", "isDefault": true },
+      "problemMatcher": "$msCompile"
+    },
+    {
+      "label": "Pruebas del frontend",
+      "type": "shell",
+      "command": "npm test",
+      "options": { "cwd": "${workspaceFolder}/frontend" },
+      "group": "test",
+      "problemMatcher": []
+    }
+  ]
+}

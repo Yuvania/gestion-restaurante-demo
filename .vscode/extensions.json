@@ -1,0 +1,9 @@
+{
+  "recommendations": [
+    "ms-dotnettools.csdevkit",
+    "ms-dotnettools.csharp",
+    "oxc.oxc-vscode",
+    "bierner.markdown-mermaid",
+    "qwtel.sqlite-viewer"
+  ]
+}
